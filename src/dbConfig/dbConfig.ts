@@ -1,4 +1,10 @@
 import mongoose from 'mongoose';
+// Import all models to ensure they're registered
+import '@models/userModel';
+import '@models/postModel';
+import '@models/notificationModel';
+import '@models/messageModel';
+import '@models/spotModel';
 
 const defaultMongoUri = 'mongodb://127.0.0.1:27017/pawbook';
 let listenersRegistered = false;

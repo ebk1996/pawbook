@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connect } from "@dbConfig/dbConfig";
 import Notification from "@models/notificationModel";
+import Post from "@models/postModel";
 import { getCurrentUser } from "@/src/lib/current-user";
 
 type NotificationRecord = { _id: { toString(): string }; type: "like" | "comment" | "follow" | "adoption_request" | "message"; adoptionStatus?: "pending" | "approved" | "declined"; commentBody?: string; createdAt: Date; actor: { _id: { toString(): string }; username: string; name?: string } | null; post: { body: string; comments?: Array<{ body: string; author: { _id: { toString(): string } } | null }> } | null };
