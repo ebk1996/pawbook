@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connect } from "@dbConfig/dbConfig";
 import Spot from "@models/spotModel";
+import User from "@models/userModel";
 import { getCurrentUser } from "@/src/lib/current-user";
 import { badRequest, internalError, unauthorized } from "@/src/lib/response";
 
