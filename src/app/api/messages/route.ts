@@ -4,6 +4,7 @@ import User from "@models/userModel";
 import Message from "@models/messageModel";
 import Notification from "@models/notificationModel";
 import { getCurrentUser } from "@/src/lib/current-user";
+import { checkRateLimit } from "@/src/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
   const user = await getCurrentUser(request);
@@ -25,6 +26,14 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const rateLimit = checkRateLimit(request, { scope: "messages", limit: 50, windowMs: 60_000 });
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { message: "Too many messages. Try again later." },
+      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } }
+    );
+  }
+
   const user = await getCurrentUser(request);
   if (!user) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   const { recipientId, body } = await request.json();

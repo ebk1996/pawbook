@@ -3,6 +3,7 @@ import { connect } from "@dbConfig/dbConfig";
 import User from "@models/userModel";
 import Notification from "@models/notificationModel";
 import { getCurrentUser } from "@/src/lib/current-user";
+import { checkRateLimit } from "@/src/lib/rate-limit";
 import { badRequest, internalError, notFound, unauthorized } from "@/src/lib/response";
 
 async function ensureFollowNotification(recipient: unknown, actor: unknown) {
@@ -50,6 +51,14 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const rateLimit = checkRateLimit(request, { scope: "discover-follow", limit: 100, windowMs: 60_000 });
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { message: "Too many follow requests. Try again later." },
+        { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } }
+      );
+    }
+
     const currentUser = await getCurrentUser(request);
     if (!currentUser) {
       return unauthorized();

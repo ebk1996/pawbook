@@ -21,7 +21,9 @@ export async function GET(request: NextRequest) {
       return unauthorized();
     }
     await connect();
-    const spots = await Spot.find().sort({ createdAt: -1 }).lean();
+    const adoptedUsers = await User.find({ adoptedBy: user._id }).select("_id").lean();
+    const adoptedUserIds = adoptedUsers.map((u) => u._id);
+    const spots = await Spot.find({ createdBy: { $in: adoptedUserIds } }).sort({ createdAt: -1 }).lean();
     return NextResponse.json({ spots });
   } catch (error) {
     return internalError(error);

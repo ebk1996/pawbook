@@ -4,10 +4,19 @@ import { connect } from "@dbConfig/dbConfig";
 import User from "@models/userModel";
 import Notification from "@models/notificationModel";
 import { getCurrentUser } from "@/src/lib/current-user";
+import { checkRateLimit } from "@/src/lib/rate-limit";
 import { badRequest, internalError, notFound, unauthorized } from "@/src/lib/response";
 
 export async function POST(request: NextRequest) {
   try {
+    const rateLimit = checkRateLimit(request, { scope: "adopt", limit: 30, windowMs: 60_000 });
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { message: "Too many adoption requests. Try again later." },
+        { status: 429, headers: { "Retry-After": String(rateLimit.retryAfter) } }
+      );
+    }
+
     const currentUser = await getCurrentUser(request);
     if (!currentUser) return unauthorized();
 
